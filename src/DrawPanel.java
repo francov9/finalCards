@@ -3,6 +3,7 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseEvent;
 import javax.swing.JPanel;
 import java.util.ArrayList;
+import java.util.Objects;
 
 class DrawPanel extends JPanel implements MouseListener {
 
@@ -29,7 +30,15 @@ class DrawPanel extends JPanel implements MouseListener {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         //won
-        if(d.getDeck().isEmpty()){
+        boolean cardsEmpty = true;
+        for(int r = 0; r < cards[0].length; r++){
+            for(int c = 0; c < cards.length; c++){
+                if(!Objects.equals(cards[r][c].getImageFileName(), "card_back.png")){
+                   cardsEmpty = false;
+                }
+            }
+        }
+        if(d.getDeck().isEmpty() && cardsEmpty){
             g.drawString("you won", 200, 200);
             return;
         }
@@ -88,7 +97,7 @@ class DrawPanel extends JPanel implements MouseListener {
                     if(a.getIntValue() + b.getIntValue() + c.getIntValue() == 11 || a.getIntValue() + b.getIntValue() + c.getIntValue() > 100){
                         possible = true;
                     }
-                    if(b.getIntValue() + c.getIntValue() == 11 || a.getIntValue() + b.getIntValue() + c.getIntValue() > 100){
+                    if(b.getIntValue() + c.getIntValue() == 11 || b.getIntValue() + c.getIntValue() > 100){
                         possible = true;
                     }
                 }
@@ -101,13 +110,14 @@ class DrawPanel extends JPanel implements MouseListener {
         Point p = e.getPoint();
         int mouseButton = e.getButton();
         if(!gameOver || !isWon){
-            //checkng if clicking card
+            //checking if clicking card
             for (int r = 0; r < cards.length; r++) {
                 for (int c = 0; c < cards.length; c++) {
-                    if (!d.getDeck().isEmpty() && mouseButton == 3) {
+                    if (mouseButton == 3) {
                         if (cards[r][c].getHitbox().contains(p) && !selectedCards.contains(cards[r][c])) {
+                            System.out.println(cards[r][c].getImageFileName());
                             selectedCards.add(cards[r][c]);
-                            if(cards[r][c].getIntValue() == -1){
+                            if(cards[r][c].getIntValue() == 100){
                                 royals = true;
                             }
                         }else if(cards[r][c].getHitbox().contains(p)){
@@ -129,11 +139,15 @@ class DrawPanel extends JPanel implements MouseListener {
                     for(Card card : selectedCards){
                         sum += card.getIntValue();
                     }
-                    if(sum == -1*selectedCards.size()) {
+                    if(sum == 100*selectedCards.size()) {
                         for (int r = 0; r < cards.length; r++) {
                             for (int c = 0; c < cards.length; c++) {
                                 if (selectedCards.contains(cards[r][c])) {
-                                    cards[r][c] = d.getRandomCard();
+                                    if(d.getDeck().isEmpty()){
+                                        cards[r][c].flipCard();
+                                    }else{
+                                        cards[r][c] = d.getRandomCard();
+                                    }
                                 }
                             }
                         }
@@ -150,7 +164,11 @@ class DrawPanel extends JPanel implements MouseListener {
                     for (int r = 0; r < cards.length; r++) {
                         for (int c = 0; c < cards.length; c++) {
                             if (selectedCards.contains(cards[r][c])) {
-                                cards[r][c] = d.getRandomCard();
+                                if(d.getDeck().isEmpty()){
+                                    cards[r][c].flipCard();
+                                }else{
+                                    cards[r][c] = d.getRandomCard();
+                                }
                             }
                         }
                     }

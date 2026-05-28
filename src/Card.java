@@ -50,7 +50,7 @@ public class Card {
         switch (value){
             case "A" -> {return 1;}
             case "K", "Q", "J" -> {
-                return -1;
+                return 100;
             }
         }
         return Integer.parseInt(value);
@@ -58,6 +58,11 @@ public class Card {
 
     public String getImageFileName() {
         return imageFileName;
+    }
+
+    public void flipCard(){
+        imageFileName = "card_back.png";
+        image = readImage();
     }
 
     public String toString() {
