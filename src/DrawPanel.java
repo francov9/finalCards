@@ -1,21 +1,26 @@
 import java.awt.*;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseEvent;
+import javax.imageio.ImageIO;
 import javax.swing.JPanel;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Objects;
+import javax.sound.sampled.*;
 
 class DrawPanel extends JPanel implements MouseListener {
 
     private Deck d;
-    private Card[][] cards;
-    private ArrayList<Card> selectedCards = new ArrayList<>();
+    private final Card[][] cards;
+    private final ArrayList<Card> selectedCards = new ArrayList<>();
     private boolean royals = false;
-    private Rectangle removeButton = new Rectangle(300, 10, 100, 50);
-    private Rectangle resetButton = new Rectangle(110, 300, 100, 50);
+    private final Rectangle removeButton = new Rectangle(300, 10, 100, 50);
+    private final Rectangle resetButton = new Rectangle(300, 100, 100, 50);
+    private final Rectangle cardCounter = new Rectangle(60, 300, 140, 20);
     private boolean gameOver = false;
     private boolean isWon = false;
-
     public DrawPanel() {
         cards = new Card[3][3];
         d = new Deck();
@@ -25,10 +30,63 @@ class DrawPanel extends JPanel implements MouseListener {
             }
         }
         this.addMouseListener(this);
+        playJazz();
+    }
+
+    private void playJazz() {
+        try {
+            File musicPath = new File("soundEffects/jazz.wav");
+            AudioInputStream audioInput = AudioSystem.getAudioInputStream(musicPath);
+            Clip backgroundClip = AudioSystem.getClip();
+            backgroundClip.open(audioInput);
+            backgroundClip.loop(Clip.LOOP_CONTINUOUSLY);
+            backgroundClip.start();
+        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+            System.out.println("no file probably");;
+        }
+    }
+    private void clickCardAudio() {
+        try {
+            File soundPath = new File("soundEffects/cardSound.wav");
+            AudioInputStream audioInput = AudioSystem.getAudioInputStream(soundPath);
+
+            Clip soundClip = AudioSystem.getClip();
+            soundClip.open(audioInput);
+            soundClip.start();
+        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+            System.out.println("no file probably");;
+        }
+    }
+    private void sumButtonSound() {
+        try {
+            File soundPath = new File("soundEffects/selectCard.wav");
+            AudioInputStream audioInput = AudioSystem.getAudioInputStream(soundPath);
+
+            Clip soundClip = AudioSystem.getClip();
+            soundClip.open(audioInput);
+            soundClip.start();
+        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+            System.out.println("no file probably");;
+        }
     }
 
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
+        //background
+        BufferedImage image = null;
+        try {
+            image = ImageIO.read(new File("images/background.png"));
+        }
+        catch (IOException e) {
+            System.out.println(e);
+        }
+        g.drawImage(image, 0, 0,500,500, null);
+        //decorational deck
+        Card decoration = new Card("spades", "A");
+        decoration.flipCard();
+        for(int i = 0; i < d.getDeck().size(); i++){
+            g.drawImage(decoration.getImage(), 300, 300 - i, null);
+        }
         //won
         boolean cardsEmpty = true;
         for(int r = 0; r < cards[0].length; r++){
@@ -80,7 +138,8 @@ class DrawPanel extends JPanel implements MouseListener {
         g.drawString("Check Sum", 310, 40);
 
         //card counter
-        g.drawString("Number of cards left: " + d.getDeck().size(), x, y + 100);
+        g.setColor(Color.white);
+        g.drawString("Number of cards left: " + d.getDeck().size(), cardCounter.x + 1, cardCounter.y + 14);
 
         //play again button
         g.setColor(Color.lightGray);
@@ -115,12 +174,13 @@ class DrawPanel extends JPanel implements MouseListener {
                 for (int c = 0; c < cards.length; c++) {
                     if (mouseButton == 3) {
                         if (cards[r][c].getHitbox().contains(p) && !selectedCards.contains(cards[r][c])) {
-                            System.out.println(cards[r][c].getImageFileName());
+                            clickCardAudio();
                             selectedCards.add(cards[r][c]);
                             if(cards[r][c].getIntValue() == 100){
                                 royals = true;
                             }
                         }else if(cards[r][c].getHitbox().contains(p)){
+                            clickCardAudio();
                             selectedCards.remove(cards[r][c]);
                         }
                     }
@@ -130,6 +190,7 @@ class DrawPanel extends JPanel implements MouseListener {
             //checking if clicking removeButton
             int sum = 0;
             if(removeButton.contains(p) && mouseButton == 1){
+                sumButtonSound();
                 if(selectedCards.size() > 3){
                     royals = false;
                     selectedCards.clear();
@@ -179,7 +240,6 @@ class DrawPanel extends JPanel implements MouseListener {
         }
         //checking if clicking resetButton
         if(resetButton.contains(p) && mouseButton == 1){
-            selectedCards.clear();
             d = new Deck();
             gameOver = false;
             for (int r = 0; r < cards.length; r++) {

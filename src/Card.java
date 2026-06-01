@@ -63,6 +63,7 @@ public class Card {
     public void flipCard(){
         imageFileName = "card_back.png";
         image = readImage();
+        value = "-1";
     }
 
     public String toString() {

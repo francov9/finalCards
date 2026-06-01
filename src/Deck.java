@@ -11,7 +11,6 @@ public class Deck {
         for (String s : suits) {
             for (String v : values) {
                 deck.add(new Card(s, v));
-                deck.add(new Card(s, v));
             }
         }
     }
